@@ -4,3 +4,4 @@
 - Removed unnecessary code
 - Installed Tailwind
 - Add NavBar
+- Install react-router-dom
