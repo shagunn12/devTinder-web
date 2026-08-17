@@ -2,3 +2,5 @@
 
 - Created a React + Vite application
 - Removed unnecessary code
+- Installed Tailwind
+- Add NavBar
