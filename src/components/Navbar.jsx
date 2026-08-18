@@ -36,16 +36,13 @@ const Navbar = () => {
         ></img>
       </div>
       <div className="flex-1">
-        <Link
-          to="/feed"
-          className="btn btn-ghost text-2xl font-bold tracking-wide"
-        >
+        <Link to="/" className="btn btn-ghost text-2xl font-bold tracking-wide">
           DevTinder
         </Link>
       </div>
       {user && (
         <div className="flex gap-2 mx-4">
-          <h2 className="m-1.5">Welcome! {user.firstName}</h2>
+          <h2 className="m-1.5">Welcome {user.firstName} ❤️</h2>
           <div className="dropdown dropdown-end">
             <div
               tabIndex={0}
@@ -61,14 +58,17 @@ const Navbar = () => {
               className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
             >
               <li>
-                <Link to="/profile/view" className="justify-between">
-                  Profile
-                  <span className="badge">New</span>
-                </Link>
+                <Link to="/profile/view">Profile</Link>
               </li>
+
               <li>
-                <a>Settings</a>
+                <Link to="/connections">Connections</Link>
               </li>
+
+              <li>
+                <Link to="/requests">Requests</Link>
+              </li>
+
               <li>
                 <button onClick={handleLogout}>Logout</button>
               </li>

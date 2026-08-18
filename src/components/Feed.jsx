@@ -17,9 +17,9 @@ const Feed = () => {
         withCredentials: true,
       });
 
-      dispatch(addFeed(res?.data));
+      dispatch(addFeed(res.data));
     } catch (err) {
-      console.log(err);
+      console.log(err.response?.data || err.message);
     }
   };
 
@@ -27,12 +27,25 @@ const Feed = () => {
     getFeed();
   }, []);
 
+  if (!feed) {
+    return <h2 className="text-center mt-10 text-xl">Loading...</h2>;
+  }
+
+  if (feed.length === 0) {
+    return (
+      <h2 className="text-center mt-20 text-2xl font-semibold">
+        You&apos;ve reached the end of the stack!
+        <p className="text-gray-400 text-base mt-2">
+          💻✨ Fresh devs will compile here soon.
+        </p>
+      </h2>
+    );
+  }
+
   return (
-    feed && (
-      <div className="flex justify-center mt-10">
-        <UserCard user={feed[0]} />
-      </div>
-    )
+    <div className="flex justify-center mt-10">
+      <UserCard user={feed[0]} />
+    </div>
   );
 };
 
