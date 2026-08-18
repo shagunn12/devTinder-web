@@ -1,7 +1,7 @@
 const Footer = () => {
   return (
     <div>
-      <footer className="footer sm:footer-horizontal bg-gray-900 text-neutral-content items-center p-1.5 fixed bottom-0 left-0 w-full">
+      <footer className="footer sm:footer-horizontal bg-gray-900 text-neutral-content items-center p-2 fixed bottom-0">
         <aside className="grid-flow-col items-center">
           <svg
             width="36"
