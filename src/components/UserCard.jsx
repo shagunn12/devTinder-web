@@ -1,6 +1,6 @@
 const UserCard = ({ user }) => {
   return (
-    <div className="card bg-gray-900 w-80 shadow-xl overflow-hidden">
+    <div className="card bg-gray-900 w-[40%] shadow-xl overflow-hidden">
       <figure className="h-100">
         <img
           src={user.photoUrl}
