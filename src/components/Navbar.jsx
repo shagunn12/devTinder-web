@@ -26,6 +26,7 @@ const Navbar = () => {
       navigate("/error");
     }
   };
+
   return (
     <div className="navbar bg-gray-900 text-white shadow-sm">
       <div className="my-2 mx-1.5">
@@ -35,7 +36,7 @@ const Navbar = () => {
         ></img>
       </div>
       <div className="flex-1">
-        <Link to="/" className="btn btn-ghost text-xl text-white">
+        <Link to="/feed" className="btn btn-ghost text-xl text-white">
           DevTinder
         </Link>
       </div>

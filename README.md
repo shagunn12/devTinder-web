@@ -7,3 +7,5 @@
 - Install react-router-dom
 - Install react-redux redux/toolkit
 - Setup appStore, slices
+- Built logout feature
+- Feed component
