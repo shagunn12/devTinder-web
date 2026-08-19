@@ -34,9 +34,9 @@ const Feed = () => {
   if (feed.length === 0) {
     return (
       <h2 className="text-center mt-20 text-2xl font-semibold">
-        You&apos;ve reached the end of the stack!
+        You&apos;ve reached the end of the stack! 🚀
         <p className="text-gray-400 text-base mt-2">
-          💻✨ Fresh devs will compile here soon.
+          Fresh devs will compile here soon 👨‍💻👩‍💻
         </p>
       </h2>
     );

@@ -8,6 +8,7 @@ const Requests = () => {
   const dispatch = useDispatch();
   const requests = useSelector((store) => store.requests);
 
+  // Fetch all received connection requests
   const getRequests = async () => {
     try {
       if (requests) return;
@@ -22,17 +23,19 @@ const Requests = () => {
     }
   };
 
-  const reviewRequest = async (status, requestId) => {
+  // Accept / Reject request
+  const reviewRequest = async (status, _id) => {
     try {
       await axios.post(
-        BASE_URL + "/connection/request/review/" + status + "/" + requestId,
+        `${BASE_URL}/connection/request/review/${_id}/${status}`,
         {},
         {
           withCredentials: true,
         },
       );
 
-      dispatch(removeRequest(requestId));
+      // Remove that request from UI after success
+      dispatch(removeRequest(_id));
     } catch (err) {
       console.log(err.response?.data || err.message);
     }
@@ -43,12 +46,18 @@ const Requests = () => {
   }, []);
 
   if (!requests) {
-    return <h2 className="text-center mt-10 text-xl">Loading...</h2>;
+    return (
+      <h2 className="text-center mt-10 text-xl">
+        Fetching connection requests...
+      </h2>
+    );
   }
 
   if (requests.length === 0) {
     return (
-      <h2 className="text-center mt-10 text-xl">No connection requests</h2>
+      <h2 className="text-center mt-10 text-xl">
+        No pending connection requests
+      </h2>
     );
   }
 

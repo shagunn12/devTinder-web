@@ -11,7 +11,7 @@ const UserCard = ({ user, showActions = true }) => {
   const handleSendRequest = async (status) => {
     try {
       await axios.post(
-        `${BASE_URL}/connection/request/send/${status}/${user._id}`,
+        `${BASE_URL}/connection/request/send/${user._id}/${status}`,
         {},
         {
           withCredentials: true,
@@ -25,8 +25,8 @@ const UserCard = ({ user, showActions = true }) => {
   };
 
   return (
-    <div className="card bg-gray-900 w-[400px] shadow-xl overflow-hidden">
-      <figure className="h-[400px]">
+    <div className="card bg-gray-900 w-100 shadow-xl overflow-hidden">
+      <figure className="h-100">
         <img
           src={user.photoUrl}
           alt="User"
