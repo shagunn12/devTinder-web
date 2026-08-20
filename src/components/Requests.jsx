@@ -3,12 +3,13 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { BASE_URL } from "../utils/constants";
 import { addRequests, removeRequest } from "../utils/requestSlice";
+import { useNavigate } from "react-router-dom";
 
 const Requests = () => {
   const dispatch = useDispatch();
   const requests = useSelector((store) => store.requests);
+  const navigate = useNavigate();
 
-  // Fetch all received connection requests
   const getRequests = async () => {
     try {
       if (requests) return;
@@ -23,7 +24,6 @@ const Requests = () => {
     }
   };
 
-  // Accept / Reject request
   const reviewRequest = async (status, _id) => {
     try {
       await axios.post(
@@ -34,7 +34,6 @@ const Requests = () => {
         },
       );
 
-      // Remove that request from UI after success
       dispatch(removeRequest(_id));
     } catch (err) {
       console.log(err.response?.data || err.message);
@@ -72,7 +71,15 @@ const Requests = () => {
           key={request._id}
           className="flex items-center justify-between bg-gray-900 text-white p-4 rounded-xl mb-4 shadow-lg"
         >
-          <div className="flex items-center gap-4">
+          {/* Clickable profile section */}
+          <div
+            className="flex items-center gap-4 cursor-pointer flex-1"
+            onClick={() =>
+              navigate("/connection-profile", {
+                state: { user: request },
+              })
+            }
+          >
             <img
               src={request.photoUrl}
               alt="User"
@@ -85,9 +92,12 @@ const Requests = () => {
               </h2>
 
               <p className="text-gray-400 text-sm mt-1">{request.about}</p>
+
+              <p className="text-blue-400 text-sm mt-1">View profile</p>
             </div>
           </div>
 
+          {/* Accept / Reject */}
           <div className="flex gap-3">
             <button
               className="btn btn-error"

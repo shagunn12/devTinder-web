@@ -1,58 +1,65 @@
 import { useLocation, useNavigate } from "react-router-dom";
 
-const ConnectionProfile = () => {
+const ConnectionProfile = ({
+  profileUser,
+  showBack = true,
+  showEdit = false,
+  onEdit,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const user = location.state?.user;
+  const user = profileUser || location.state?.user;
 
   if (!user) {
     return (
       <div className="text-center mt-10">
         <h2 className="text-xl">User profile not found</h2>
-
-        <button
-          className="btn btn-primary mt-4"
-          onClick={() => navigate("/connections")}
-        >
-          Back to Connections
-        </button>
       </div>
     );
   }
 
   return (
-    <div className="flex justify-center mt-10">
-      <div className="card bg-gray-900 text-white w-96 shadow-xl">
-        <figure className="px-10 pt-10">
+    <div className="flex justify-center my-10">
+      <div className="card bg-gray-900 text-white w-96 shadow-xl overflow-hidden">
+        <div className="h-32 bg-linear-to-r from-purple-600 via-pink-500 to-indigo-500"></div>
+
+        <div className="flex justify-center -mt-20">
           <img
             src={user.photoUrl}
             alt={`${user.firstName} ${user.lastName}`}
-            className="rounded-xl w-48 h-48 object-cover"
+            className="w-40 h-40 rounded-full object-cover border-4 border-gray-900 shadow-xl"
           />
-        </figure>
+        </div>
 
-        <div className="card-body">
-          <h2 className="card-title text-2xl">
+        <div className="card-body px-6 pt-5 pb-5 gap-0">
+          <h2 className="card-title text-2xl mb-1">
             {user.firstName} {user.lastName}
           </h2>
 
           {user.age && (
-            <p>
-              <span className="font-semibold">Age:</span> {user.age}
+            <p className="mb-1">
+              <span className="font-semibold text-blue-400">Age:</span>{" "}
+              {user.age}
             </p>
           )}
 
           {user.gender && (
-            <p>
-              <span className="font-semibold">Gender:</span> {user.gender}
+            <p className="mb-3">
+              <span className="font-semibold text-blue-400">Gender:</span>{" "}
+              {user.gender}
             </p>
           )}
 
-          {user.about && <p className="text-gray-400 mt-2">{user.about}</p>}
+          {user.about && (
+            <div className="mb-4">
+              <h3 className="font-semibold text-blue-400 mb-1">About</h3>
+              <p className="text-gray-400">{user.about}</p>
+            </div>
+          )}
 
           {user.skills?.length > 0 && (
-            <div className="mt-3">
+            <div>
               <h3 className="font-semibold mb-2">Skills</h3>
 
               <div className="flex flex-wrap gap-2">
@@ -65,13 +72,24 @@ const ConnectionProfile = () => {
             </div>
           )}
 
-          <div className="card-actions justify-end mt-4">
-            <button
-              className="btn btn-outline"
-              onClick={() => navigate("/connections")}
-            >
-              Back
-            </button>
+          <div className="flex justify-end mt-5">
+            {showBack && (
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={() => navigate(-1)}
+              >
+                Back
+              </button>
+            )}
+
+            {showEdit && (
+              <button
+                className="btn btn-primary btn-sm font-bold bg-pink-400"
+                onClick={onEdit}
+              >
+                Edit Profile
+              </button>
+            )}
           </div>
         </div>
       </div>
