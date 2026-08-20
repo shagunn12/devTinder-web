@@ -8,11 +8,9 @@ import { BASE_URL } from "../utils/constants";
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
 
-  // Login
   const [emailId, setEmailId] = useState("");
   const [password, setPassword] = useState("");
 
-  // Signup
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [age, setAge] = useState("");
@@ -90,8 +88,7 @@ const Login = () => {
   return (
     <div className="flex justify-center items-center min-h-[75vh] py-10">
       <form onSubmit={handleSubmit}>
-        <fieldset className="fieldset bg-gray-900 border border-gray-700 rounded-2xl w-[390px] p-7 shadow-2xl">
-          {/* Heading */}
+        <fieldset className="fieldset bg-gray-900 border border-gray-700 rounded-2xl w-97.5 p-7 shadow-2xl">
           <div className="text-center mb-5">
             <h2 className="text-3xl font-bold text-white">
               {isLogin ? "Welcome Back 👋" : "Join DevTinder 🚀"}
@@ -104,7 +101,6 @@ const Login = () => {
             )}
           </div>
 
-          {/* Signup name fields */}
           {!isLogin && (
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -133,7 +129,6 @@ const Login = () => {
             </div>
           )}
 
-          {/* Email */}
           <label className="label mt-2">Email Id</label>
 
           <input
@@ -155,7 +150,6 @@ const Login = () => {
             autoComplete={isLogin ? "current-password" : "new-password"}
           />
 
-          {/* Signup extra fields */}
           {!isLogin && (
             <>
               <div className="grid grid-cols-2 gap-3 mt-2">
@@ -208,15 +202,12 @@ const Login = () => {
             </>
           )}
 
-          {/* Error */}
           {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
 
-          {/* Submit */}
           <button type="submit" className="btn btn-primary w-full mt-5">
             {isLogin ? "Login →" : "Create Account 🚀"}
           </button>
 
-          {/* Toggle */}
           <p className="text-center text-sm text-gray-400 mt-5">
             {isLogin ? "New to DevTinder?" : "Already have an account?"}
 
