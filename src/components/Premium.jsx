@@ -1,7 +1,17 @@
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
+import PremiumActive from "./PremiumActive";
 
 const Premium = () => {
+  const verifyPremiumUser = async () => {
+    const res = await axios.post(BASE_URL + "/payment/verify", {
+      withCredentials: true,
+    });
+
+    if (res.data.isPremium) {
+      return <PremiumActive user={res.data} />;
+    }
+  };
   const handleBuyClick = async (type) => {
     const order = await axios.post(
       BASE_URL + "/payment/create",
@@ -20,10 +30,12 @@ const Premium = () => {
       prefill: {
         name: notes.firstName + " " + notes.lastName,
         email: notes.emailId,
+        contact: "9999900000",
       },
       theme: {
         color: "#F37254",
       },
+      handler: verifyPremiumUser,
     };
 
     const rzp = new window.Razorpay(options);
@@ -46,7 +58,7 @@ const Premium = () => {
             <h2 className="text-2xl font-bold">Silver</h2>
 
             <p className="text-4xl font-bold my-4">
-              ₹499
+              ₹999
               <span className="text-sm text-gray-400 font-normal">
                 {" "}
                 / month
@@ -76,7 +88,7 @@ const Premium = () => {
             <h2 className="text-2xl font-bold">Gold</h2>
 
             <p className="text-4xl font-bold my-4">
-              ₹999
+              ₹1999
               <span className="text-sm text-gray-400 font-normal">
                 {" "}
                 / month
