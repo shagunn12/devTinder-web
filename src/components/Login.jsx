@@ -41,7 +41,7 @@ const Login = () => {
           },
         );
 
-        dispatch(addUser(res.data));
+        dispatch(addUser(res.data.data));
 
         return navigate("/");
       }
@@ -64,7 +64,7 @@ const Login = () => {
         },
       );
 
-      dispatch(addUser(res.data));
+      dispatch(addUser(res.data.data));
 
       return navigate("/");
     } catch (err) {

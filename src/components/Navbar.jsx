@@ -31,7 +31,7 @@ const Navbar = () => {
     <div className="navbar bg-gray-900 text-white shadow-sm">
       <div className="my-2 mx-1.5">
         <img
-          className="size-14 rounded-lg"
+          className="size-14 rounded-lg ml-2"
           src="https://static.vecteezy.com/system/resources/previews/028/711/707/non_2x/user-exchange-glyph-icon-two-people-or-replacement-person-in-connect-arrow-communication-circle-trade-personnel-change-staff-updating-logo-illustration-design-on-white-background-eps-10-vector.jpg"
         ></img>
       </div>

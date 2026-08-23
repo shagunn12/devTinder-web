@@ -10,6 +10,7 @@ const UserCard = ({ user, showActions = true }) => {
 
   const handleSendRequest = async (status) => {
     try {
+      dispatch(removeUserFromFeed(user._id));
       await axios.post(
         `${BASE_URL}/connection/request/send/${user._id}/${status}`,
         {},
@@ -17,8 +18,6 @@ const UserCard = ({ user, showActions = true }) => {
           withCredentials: true,
         },
       );
-
-      dispatch(removeUserFromFeed(user._id));
     } catch (err) {
       console.log(err.response?.data || err.message);
     }

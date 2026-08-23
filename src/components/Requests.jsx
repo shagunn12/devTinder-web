@@ -66,55 +66,59 @@ const Requests = () => {
         Connection Requests
       </h1>
 
-      {requests.map((request) => (
-        <div
-          key={request._id}
-          className="flex items-center justify-between bg-gray-900 text-white p-4 rounded-xl mb-4 shadow-lg"
-        >
-          {/* Clickable profile section */}
+      {requests.map((request) => {
+        const user = request.fromUserId;
+        if (!user) return null;
+        return (
           <div
-            className="flex items-center gap-4 cursor-pointer flex-1"
-            onClick={() =>
-              navigate("/connection-profile", {
-                state: { user: request },
-              })
-            }
+            key={request._id}
+            className="flex items-center justify-between bg-gray-900 text-white p-4 rounded-xl mb-4 shadow-lg"
           >
-            <img
-              src={request.photoUrl}
-              alt="User"
-              className="w-20 h-20 rounded-full object-cover"
-            />
+            {/* Clickable profile section */}
+            <div
+              className="flex items-center gap-4 cursor-pointer flex-1"
+              onClick={() =>
+                navigate("/connection-profile", {
+                  state: { user },
+                })
+              }
+            >
+              <img
+                src={user.photoUrl}
+                alt="User"
+                className="w-20 h-20 rounded-full object-cover"
+              />
 
-            <div>
-              <h2 className="text-xl font-semibold">
-                {request.firstName} {request.lastName}
-              </h2>
+              <div>
+                <h2 className="text-xl font-semibold">
+                  {user.firstName} {user.lastName}
+                </h2>
 
-              <p className="text-gray-400 text-sm mt-1">{request.about}</p>
+                <p className="text-gray-400 text-sm mt-1">{user.about}</p>
 
-              <p className="text-blue-400 text-sm mt-1">View profile</p>
+                <p className="text-blue-400 text-sm mt-1">View profile</p>
+              </div>
+            </div>
+
+            {/* Accept / Reject */}
+            <div className="flex gap-3">
+              <button
+                className="btn btn-error"
+                onClick={() => reviewRequest("rejected", request._id)}
+              >
+                Reject
+              </button>
+
+              <button
+                className="btn btn-success"
+                onClick={() => reviewRequest("accepted", request._id)}
+              >
+                Accept
+              </button>
             </div>
           </div>
-
-          {/* Accept / Reject */}
-          <div className="flex gap-3">
-            <button
-              className="btn btn-error"
-              onClick={() => reviewRequest("rejected", request._id)}
-            >
-              Reject
-            </button>
-
-            <button
-              className="btn btn-success"
-              onClick={() => reviewRequest("accepted", request._id)}
-            >
-              Accept
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
