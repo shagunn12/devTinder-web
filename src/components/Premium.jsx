@@ -1,17 +1,24 @@
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import PremiumActive from "./PremiumActive";
+import { useEffect, useState } from "react";
 
 const Premium = () => {
+  const [premiumUser, setPremiumUser] = useState(null);
+  useEffect(() => {
+    verifyPremiumUser();
+  }, []);
+
   const verifyPremiumUser = async () => {
-    const res = await axios.post(BASE_URL + "/payment/verify", {
+    const res = await axios.get(BASE_URL + "/payment/verify", {
       withCredentials: true,
     });
 
     if (res.data.isPremium) {
-      return <PremiumActive user={res.data} />;
+      setPremiumUser(res.data);
     }
   };
+
   const handleBuyClick = async (type) => {
     const order = await axios.post(
       BASE_URL + "/payment/create",
@@ -42,7 +49,9 @@ const Premium = () => {
     rzp.open();
   };
 
-  return (
+  return premiumUser?.isPremium ? (
+    <PremiumActive user={premiumUser} />
+  ) : (
     <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-10">
       <h1 className="text-4xl font-bold text-center mb-3">
         Choose Your Premium Plan

@@ -9,7 +9,6 @@ import Connections from "./components/Connections";
 import Requests from "./components/Requests";
 import ConnectionProfile from "./components/ConnectionProfile";
 import Premium from "./components/Premium";
-import PremiumActive from "./components/PremiumActive";
 
 function App() {
   return (
@@ -24,7 +23,6 @@ function App() {
               <Route path="connections" element={<Connections />} />
               <Route path="requests" element={<Requests />} />
               <Route path="premium" element={<Premium />} />
-              <Route path="premium/active" element={<PremiumActive />} />
               <Route
                 path="connection-profile"
                 element={<ConnectionProfile />}

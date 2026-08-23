@@ -1,8 +1,4 @@
-import { useSelector } from "react-redux";
-
-const PremiumActive = () => {
-  const user = useSelector((store) => store.user);
-
+const PremiumActive = ({ user }) => {
   const membershipType = user?.membershipType?.toLowerCase();
   const isGold = membershipType === "gold";
 
@@ -74,7 +70,7 @@ const PremiumActive = () => {
 
           <h1 className="text-3xl md:text-4xl font-bold">
             You're a{" "}
-            <span className={isGold ? "text-yellow-400" : "text-gray-300"}>
+            <span className={isGold ? "text-green-400" : "text-gray-300"}>
               Premium
             </span>{" "}
             Member!
