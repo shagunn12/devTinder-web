@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addFeed } from "../utils/feedSlice";
 import { useEffect } from "react";
 import UserCard from "./UserCard";
+import UserCardShimmer from "./UserCardShimmer";
 
 const Feed = () => {
   const dispatch = useDispatch();
@@ -16,7 +17,6 @@ const Feed = () => {
       const res = await axios.get(BASE_URL + "/feed", {
         withCredentials: true,
       });
-      console.log(res.data);
 
       dispatch(addFeed(res.data));
     } catch (err) {
@@ -29,7 +29,11 @@ const Feed = () => {
   }, []);
 
   if (!feed) {
-    return <h2 className="text-center mt-10 text-xl">Loading...</h2>;
+    return (
+      <div className="flex justify-center my-10">
+        <UserCardShimmer />
+      </div>
+    );
   }
 
   if (feed.length === 0) {

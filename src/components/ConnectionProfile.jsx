@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { Crown } from "lucide-react";
 
 const ConnectionProfile = ({
   profileUser,
@@ -33,36 +34,35 @@ const ConnectionProfile = ({
         </div>
 
         <div className="card-body px-6 pt-5 pb-5 gap-0">
-          <h2 className="card-title text-2xl mb-1">
-            {user.firstName} {user.lastName}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold">
+              {user.firstName} {user.lastName}
+            </h2>
 
-          {user.age && (
-            <p className="mb-1">
-              <span className="font-semibold text-blue-400">Age:</span>{" "}
-              {user.age}
-            </p>
-          )}
+            {user.isPremium && <Crown size={19} className="text-yellow-500" />}
+          </div>
 
-          {user.gender && (
-            <p className="mb-3">
-              <span className="font-semibold text-blue-400">Gender:</span>{" "}
-              {user.gender}
-            </p>
-          )}
+          <p className="mt-2">
+            <span className="font-semibold text-blue-400">Age:</span> {user.age}
+          </p>
+
+          <p className="mt-1">
+            <span className="font-semibold text-blue-400">Gender:</span>{" "}
+            {user.gender}
+          </p>
 
           {user.about && (
-            <div className="mb-4">
-              <h3 className="font-semibold text-blue-400 mb-1">About</h3>
+            <div className="mt-1">
+              <h3 className="font-semibold text-blue-400 mb-1">About:</h3>
               <p className="text-gray-400">{user.about}</p>
             </div>
           )}
 
           {user.skills?.length > 0 && (
             <div>
-              <h3 className="font-semibold mb-2">Skills</h3>
+              <h3 className="font-semibold text-blue-400 mt-1">Skills:</h3>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-2">
                 {user.skills.map((skill, index) => (
                   <span key={index} className="badge badge-primary">
                     {skill}

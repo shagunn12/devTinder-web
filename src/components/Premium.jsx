@@ -4,10 +4,10 @@ import PremiumActive from "./PremiumActive";
 import { useEffect, useState } from "react";
 
 const Premium = () => {
-  const [premiumUser, setPremiumUser] = useState(null);
   useEffect(() => {
     verifyPremiumUser();
   }, []);
+  const [premiumUser, setPremiumUser] = useState(null);
 
   const verifyPremiumUser = async () => {
     const res = await axios.get(BASE_URL + "/premium/verify", {
