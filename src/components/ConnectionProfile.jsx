@@ -1,6 +1,10 @@
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
 import { Crown } from "lucide-react";
+import { BASE_URL } from "../utils/constants";
+import { addConnections } from "../utils/connectionSlice";
 
 const ConnectionProfile = ({
   profileUser,
@@ -9,13 +13,45 @@ const ConnectionProfile = ({
   onEdit,
 }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { targetUserId } = useParams();
-
   const connections = useSelector((store) => store.connections);
+  const requests = useSelector((store) => store.requests);
 
   const connectionUser = connections?.find((user) => user._id === targetUserId);
 
-  const user = profileUser || connectionUser;
+  const requestUser = requests
+    ?.map((request) => request.fromUserId)
+    .find((user) => user?._id === targetUserId);
+
+  const user = profileUser || connectionUser || requestUser;
+
+  const getConnections = async () => {
+    try {
+      const res = await axios.get(BASE_URL + "/user/connections", {
+        withCredentials: true,
+      });
+
+      dispatch(addConnections(res.data.data));
+    } catch (err) {
+      console.log(err.response?.data || err.message);
+    }
+  };
+
+  useEffect(() => {
+    if (!profileUser && !connections) {
+      getConnections();
+    }
+  }, []);
+
+  // Wait while connections are being fetched
+  if (!profileUser && !connections) {
+    return (
+      <div className="text-center mt-10">
+        <h2 className="text-xl">Loading profile...</h2>
+      </div>
+    );
+  }
 
   if (!user) {
     return (

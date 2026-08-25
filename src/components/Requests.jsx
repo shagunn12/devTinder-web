@@ -68,7 +68,9 @@ const Requests = () => {
 
       {requests.map((request) => {
         const user = request.fromUserId;
+
         if (!user) return null;
+
         return (
           <div
             key={request._id}
@@ -77,11 +79,7 @@ const Requests = () => {
             {/* Clickable profile section */}
             <div
               className="flex items-center gap-4 cursor-pointer flex-1"
-              onClick={() =>
-                navigate("/connection-profile", {
-                  state: { user },
-                })
-              }
+              onClick={() => navigate(`/connection-profile/${user._id}`)}
             >
               <img
                 src={user.photoUrl}
