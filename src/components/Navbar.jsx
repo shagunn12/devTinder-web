@@ -36,7 +36,7 @@ const Navbar = () => {
         ></img>
       </div>
       <div className="flex-1">
-        <Link to="/" className="btn btn-ghost text-2xl font-bold tracking-wide">
+        <Link to="/" className="ml-4 text-2xl font-bold tracking-wide">
           DevTinder
         </Link>
       </div>
