@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Crown } from "lucide-react";
 
 const ConnectionProfile = ({
@@ -7,10 +8,14 @@ const ConnectionProfile = ({
   showEdit = false,
   onEdit,
 }) => {
-  const location = useLocation();
   const navigate = useNavigate();
+  const { targetUserId } = useParams();
 
-  const user = profileUser || location.state?.user;
+  const connections = useSelector((store) => store.connections);
+
+  const connectionUser = connections?.find((user) => user._id === targetUserId);
+
+  const user = profileUser || connectionUser;
 
   if (!user) {
     return (

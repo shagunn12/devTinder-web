@@ -72,7 +72,7 @@ const Requests = () => {
         return (
           <div
             key={request._id}
-            className="flex items-center justify-between bg-gray-900 text-white p-4 rounded-xl mb-4 shadow-lg"
+            className="flex items-center justify-between bg-gray-900 hover:bg-gray-900/60 text-white p-4 rounded-xl mb-4 shadow-lg"
           >
             {/* Clickable profile section */}
             <div
