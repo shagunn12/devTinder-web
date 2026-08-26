@@ -1,10 +1,10 @@
-import { useEffect, useState, useRef } from "react";
-import { useParams } from "react-router-dom";
-import { createSocketConnection } from "../utils/socket";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
-import { BASE_URL } from "../utils/constants";
 import { Send } from "lucide-react";
+import { createSocketConnection } from "../utils/socket";
+import { BASE_URL } from "../utils/constants";
 
 const Chat = () => {
   const { targetUserId } = useParams();
@@ -17,8 +17,9 @@ const Chat = () => {
   const userId = user?._id;
 
   const socketRef = useRef(null);
+  const navigate = useNavigate();
 
-  // Get target user's name + photo
+  // Fetch target user
   const fetchTargetUser = async () => {
     try {
       const res = await axios.get(BASE_URL + "/user/connections", {
@@ -29,63 +30,108 @@ const Chat = () => {
         (connection) => connection._id === targetUserId,
       );
 
+      if (!target) {
+        navigate("/connections");
+        return;
+      }
+
       setTargetUser(target);
     } catch (err) {
       console.log(err);
+      navigate("/connections");
     }
   };
 
+  // Fetch old messages
+  const fetchChatMessages = async () => {
+    try {
+      const res = await axios.get(BASE_URL + "/chat/" + targetUserId, {
+        withCredentials: true,
+      });
+
+      const chatMessages = res.data.messages.map((msg) => ({
+        senderId: msg.senderId?._id,
+        firstName: msg.senderId?.firstName,
+        lastName: msg.senderId?.lastName,
+        message: msg.message,
+      }));
+
+      setMessages(chatMessages);
+    } catch (err) {
+      console.log("Chat fetch error:", err);
+    }
+  };
+
+  // Load chat data
   useEffect(() => {
+    if (!targetUserId) return;
+
     fetchTargetUser();
+    fetchChatMessages();
   }, [targetUserId]);
 
   // Socket connection
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !targetUserId) return;
 
     const socket = createSocketConnection();
-
     socketRef.current = socket;
 
-    socket.emit("joinChat", {
-      firstName: user.firstName,
-      userId,
-      targetUserId,
-    });
+    const handleMessageReceived = ({
+      senderId,
+      firstName,
+      lastName,
+      message,
+    }) => {
+      setMessages((previousMessages) => [
+        ...previousMessages,
+        {
+          senderId,
+          firstName,
+          lastName,
+          message,
+        },
+      ]);
+    };
 
-    socket.on(
-      "messageReceived",
-      ({ senderId, firstName, lastName, photoUrl, text }) => {
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          {
-            senderId,
-            firstName,
-            lastName,
-            photoUrl,
-            text,
-          },
-        ]);
-      },
-    );
+    const joinChat = () => {
+      socket.emit("joinChat", {
+        firstName: user.firstName,
+        userId,
+        targetUserId,
+      });
+    };
+
+    socket.on("messageReceived", handleMessageReceived);
+
+    // Join room after socket connection
+    if (socket.connected) {
+      joinChat();
+    } else {
+      socket.on("connect", joinChat);
+    }
 
     return () => {
-      socket.off("messageReceived");
+      socket.off("messageReceived", handleMessageReceived);
+      socket.off("connect", joinChat);
+
       socket.disconnect();
+      socketRef.current = null;
     };
   }, [userId, targetUserId]);
 
   // Send message
   const sendMessage = () => {
-    if (!newMessage.trim()) return;
+    const message = newMessage.trim();
+
+    if (!message) return;
 
     socketRef.current?.emit("sendMessage", {
       firstName: user.firstName,
       lastName: user.lastName,
-      photoUrl: user.photoUrl,
       userId,
       targetUserId,
-      text: newMessage,
+      message,
     });
 
     setNewMessage("");
@@ -93,12 +139,16 @@ const Chat = () => {
 
   return (
     <div className="max-w-2xl mx-auto mt-10 bg-gray-900 rounded-xl text-white overflow-hidden shadow-xl">
-      {/* HEADER */}
+      {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-gray-700">
         {targetUser?.photoUrl && (
           <div className="avatar">
-            <div className="w-11 rounded-full">
-              <img src={targetUser.photoUrl} alt={targetUser.firstName} />
+            <div className="w-11 h-11 rounded-full">
+              <img
+                src={targetUser.photoUrl}
+                alt={targetUser.firstName}
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         )}
@@ -108,7 +158,7 @@ const Chat = () => {
         </h2>
       </div>
 
-      {/* MESSAGES */}
+      {/* Messages */}
       <div className="h-[55vh] overflow-y-auto p-5 space-y-3">
         {messages.length === 0 && (
           <div className="h-full flex items-center justify-center">
@@ -117,8 +167,7 @@ const Chat = () => {
         )}
 
         {messages.map((msg, index) => {
-          const isMyMessage =
-            msg.senderId === userId || msg.firstName === user?.firstName;
+          const isMyMessage = msg.senderId === userId;
 
           return (
             <div
@@ -132,24 +181,24 @@ const Chat = () => {
                   isMyMessage ? "flex-row-reverse" : "flex-row"
                 }`}
               >
-                {/* AVATAR */}
-                <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
+                {/* Avatar */}
+                <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-gray-700">
                   <img
-                    src={isMyMessage ? user?.photoUrl : msg.photoUrl}
+                    src={isMyMessage ? user?.photoUrl : targetUser?.photoUrl}
                     alt="User"
                     className="w-full h-full object-cover"
                   />
                 </div>
 
-                {/* MESSAGE */}
+                {/* Message bubble */}
                 <div
-                  className={`px-3 py-1.5 max-w-xs text-sm leading-relaxed ${
+                  className={`px-3 py-1.5 max-w-xs text-sm leading-relaxed break-words ${
                     isMyMessage
                       ? "bg-blue-500 text-white rounded-2xl rounded-br-md"
                       : "bg-slate-700 text-gray-100 rounded-2xl rounded-bl-md"
                   }`}
                 >
-                  {msg.text}
+                  {msg.message}
                 </div>
               </div>
             </div>
@@ -157,7 +206,7 @@ const Chat = () => {
         })}
       </div>
 
-      {/* INPUT */}
+      {/* Input */}
       <div className="flex items-center gap-3 p-4 border-t border-gray-700 bg-gray-900">
         <input
           type="text"
