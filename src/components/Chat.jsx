@@ -96,8 +96,6 @@ const Chat = () => {
 
     const joinChat = () => {
       socket.emit("joinChat", {
-        firstName: user.firstName,
-        userId,
         targetUserId,
       });
     };
@@ -127,9 +125,6 @@ const Chat = () => {
     if (!message) return;
 
     socketRef.current?.emit("sendMessage", {
-      firstName: user.firstName,
-      lastName: user.lastName,
-      userId,
       targetUserId,
       message,
     });
