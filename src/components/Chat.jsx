@@ -3,23 +3,28 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import { Send } from "lucide-react";
+
 import { createSocketConnection } from "../utils/socket";
 import { BASE_URL } from "../utils/constants";
 
 const Chat = () => {
   const { targetUserId } = useParams();
-
-  const [messages, setMessages] = useState([]);
-  const [newMessage, setNewMessage] = useState("");
-  const [targetUser, setTargetUser] = useState(null);
+  const navigate = useNavigate();
 
   const user = useSelector((store) => store.user);
   const userId = user?._id;
 
-  const socketRef = useRef(null);
-  const navigate = useNavigate();
+  // State
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [targetUser, setTargetUser] = useState(null);
+  const [isOnline, setIsOnline] = useState(false);
 
-  // Fetch target user
+  // Socket reference
+  const socketRef = useRef(null);
+
+  // ---------------- FETCH TARGET USER ----------------
+
   const fetchTargetUser = async () => {
     try {
       const res = await axios.get(BASE_URL + "/user/connections", {
@@ -42,7 +47,8 @@ const Chat = () => {
     }
   };
 
-  // Fetch old messages
+  // ---------------- FETCH OLD MESSAGES ----------------
+
   const fetchChatMessages = async () => {
     try {
       const res = await axios.get(BASE_URL + "/chat/" + targetUserId, {
@@ -51,8 +57,6 @@ const Chat = () => {
 
       const chatMessages = res.data.messages.map((msg) => ({
         senderId: msg.senderId?._id,
-        firstName: msg.senderId?.firstName,
-        lastName: msg.senderId?.lastName,
         message: msg.message,
       }));
 
@@ -62,7 +66,8 @@ const Chat = () => {
     }
   };
 
-  // Load chat data
+  // ---------------- LOAD CHAT DATA ----------------
+
   useEffect(() => {
     if (!targetUserId) return;
 
@@ -70,47 +75,67 @@ const Chat = () => {
     fetchChatMessages();
   }, [targetUserId]);
 
-  // Socket connection
+  // ---------------- SOCKET ----------------
+
   useEffect(() => {
     if (!userId || !targetUserId) return;
 
     const socket = createSocketConnection();
     socketRef.current = socket;
 
-    const handleMessageReceived = ({
-      senderId,
-      firstName,
-      lastName,
-      message,
-    }) => {
-      setMessages((previousMessages) => [
-        ...previousMessages,
+    // Receive message
+    const handleMessageReceived = ({ senderId, message }) => {
+      setMessages((prev) => [
+        ...prev,
         {
           senderId,
-          firstName,
-          lastName,
           message,
         },
       ]);
     };
 
+    // Receive online status
+    const handleUserStatus = ({ userId, isOnline }) => {
+      if (userId === targetUserId) {
+        setIsOnline(isOnline);
+      }
+    };
+
+    // Receive offline status
+    const handleLeaveChat = ({ userId, isOnline }) => {
+      if (userId === targetUserId) {
+        setIsOnline(isOnline);
+      }
+    };
+
+    // Join chat
     const joinChat = () => {
       socket.emit("joinChat", {
         targetUserId,
       });
+
+      socket.emit("getUserStatus", {
+        targetUserId,
+      });
     };
 
+    // Listeners
     socket.on("messageReceived", handleMessageReceived);
+    socket.on("userStatus", handleUserStatus);
+    socket.on("leaveChat", handleLeaveChat);
 
-    // Join room after socket connection
+    // Join after connection
     if (socket.connected) {
       joinChat();
     } else {
       socket.on("connect", joinChat);
     }
 
+    // Cleanup
     return () => {
       socket.off("messageReceived", handleMessageReceived);
+      socket.off("userStatus", handleUserStatus);
+      socket.off("leaveChat", handleLeaveChat);
       socket.off("connect", joinChat);
 
       socket.disconnect();
@@ -118,7 +143,8 @@ const Chat = () => {
     };
   }, [userId, targetUserId]);
 
-  // Send message
+  // ---------------- SEND MESSAGE ----------------
+
   const sendMessage = () => {
     const message = newMessage.trim();
 
@@ -132,12 +158,14 @@ const Chat = () => {
     setNewMessage("");
   };
 
+  // ---------------- UI ----------------
+
   return (
     <div className="max-w-2xl mx-auto mt-10 bg-gray-900 rounded-xl text-white overflow-hidden shadow-xl">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-gray-700">
         {targetUser?.photoUrl && (
-          <div className="avatar">
+          <div className="avatar relative">
             <div className="w-11 h-11 rounded-full">
               <img
                 src={targetUser.photoUrl}
@@ -145,6 +173,12 @@ const Chat = () => {
                 className="w-full h-full object-cover"
               />
             </div>
+
+            <span
+              className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-gray-900 ${
+                isOnline ? "bg-green-500" : "bg-red-500"
+              }`}
+            />
           </div>
         )}
 
@@ -176,7 +210,6 @@ const Chat = () => {
                   isMyMessage ? "flex-row-reverse" : "flex-row"
                 }`}
               >
-                {/* Avatar */}
                 <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-gray-700">
                   <img
                     src={isMyMessage ? user?.photoUrl : targetUser?.photoUrl}
@@ -185,9 +218,8 @@ const Chat = () => {
                   />
                 </div>
 
-                {/* Message bubble */}
                 <div
-                  className={`px-3 py-1.5 max-w-xs text-sm leading-relaxed break-words ${
+                  className={`px-3 py-1.5 max-w-xs text-sm leading-relaxed wrap-break-word ${
                     isMyMessage
                       ? "bg-blue-500 text-white rounded-2xl rounded-br-md"
                       : "bg-slate-700 text-gray-100 rounded-2xl rounded-bl-md"

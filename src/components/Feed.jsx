@@ -18,7 +18,7 @@ const Feed = () => {
         withCredentials: true,
       });
 
-      dispatch(addFeed(res.data));
+      dispatch(addFeed(res.data.data));
     } catch (err) {
       console.log(err.response?.data || err.message);
     }
